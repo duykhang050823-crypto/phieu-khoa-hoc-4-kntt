@@ -43,7 +43,7 @@ export default function CanvaToolbar({ selected, onStyle, onLayer, onDuplicate, 
       className="no-print print:hidden relative z-40 flex h-11 flex-none items-center gap-1 overflow-visible border-b border-slate-200/90 bg-white/95 px-3.5 text-xs backdrop-blur-sm"
     >
       <span className="mr-1.5 flex-none rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/80">
-        {kind === 'block' ? 'Khối bài tập' : kind === 'text' ? 'Văn bản' : kind === 'sticker' || kind === 'g3sticker' ? 'Sticker' : kind === 'g3frame' ? 'Khung SVG' : kind === 'image' ? 'Hình ảnh' : 'Thành phần'}
+        {kind === 'block' ? 'Khối bài tập' : kind === 'text' ? 'Văn bản' : kind === 'sticker' || kind === 'g3sticker' || kind === 'g4sticker' ? 'Sticker' : kind === 'g3frame' || kind === 'g4frame' ? 'Khung SVG' : kind === 'mathviz' ? 'Hình trực quan' : kind === 'image' ? 'Hình ảnh' : 'Thành phần'}
       </span>
 
       {hasText && (

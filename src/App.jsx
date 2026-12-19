@@ -316,9 +316,19 @@ export default function App() {
           _srcBlockId: b.id,
         })),
     )
+    const derivedCanvasItems = studentPages.flatMap((sp) =>
+      (sp.canvasItems || [])
+        .filter((c) => c.kind === 'mathviz' && !c.hidden)
+        .map((c) => ({
+          ...c,
+          id: `ans_c_${sp.id}_${c.id}`,
+          _srcPageId: sp.id,
+          _srcItemId: c.id,
+        })),
+    )
     return pages.map((pg) =>
       pg.forceAnswer || pg.isAnswerSheet
-        ? { ...pg, isAnswerSheet: true, blocks: derivedBlocks }
+        ? { ...pg, isAnswerSheet: true, blocks: derivedBlocks, canvasItems: derivedCanvasItems }
         : pg,
     )
   }, [pages])
@@ -341,7 +351,7 @@ export default function App() {
       return b ? { id: b.id, kind: 'block', style: b.style || {}, locked: !!b.box?.locked, raw: b, pageId: b._srcPageId || pg.id, targetId: b._srcBlockId || b.id } : null
     }
     const c = (pg.canvasItems || []).find((x) => x.id === selected.id)
-    return c ? { id: c.id, kind: c.kind, shape: c.shape, style: c.style || {}, locked: !!c.locked, raw: c, pageId: pg.id } : null
+    return c ? { id: c.id, kind: c.kind, shape: c.shape, style: c.style || {}, locked: !!c.locked, raw: c, pageId: c._srcPageId || pg.id, targetId: c._srcItemId || c.id } : null
   }, [selected, pages, resolvedPages, sheet.meta.headerStyle])
 
   const handleToolbarStyle = (patch) => {
@@ -351,16 +361,16 @@ export default function App() {
     } else if (selectedObj.kind === 'block') {
       updateBlock(selectedObj.pageId, selectedObj.targetId || selectedObj.id, (b) => ({ ...b, style: { ...(b.style || {}), ...patch } }), 'style')
     } else {
-      updateCanvasItem(selected.pageId, selected.id, (c) => ({ ...c, style: { ...(c.style || {}), ...patch } }), 'style')
+      updateCanvasItem(selectedObj.pageId, selectedObj.targetId || selected.id, (c) => ({ ...c, style: { ...(c.style || {}), ...patch } }), 'style')
     }
   }
 
   const handleToolbarLayer = (delta) => {
     if (!selectedObj) return
     if (selected.kind === 'block') {
-      onUpdateBlockBox(selected.pageId, selected.id, { z: Math.max(1, (selectedObj.raw.box?.z ?? 15) + delta) })
+      onUpdateBlockBox(selectedObj.pageId, selectedObj.targetId || selected.id, { z: Math.max(1, (selectedObj.raw.box?.z ?? 15) + delta) })
     } else {
-      updateCanvasItem(selected.pageId, selected.id, (c) => ({ ...c, z: Math.max(1, (c.z ?? 20) + delta) }))
+      updateCanvasItem(selectedObj.pageId, selectedObj.targetId || selected.id, (c) => ({ ...c, z: Math.max(1, (c.z ?? 20) + delta) }))
     }
   }
 
@@ -408,7 +418,7 @@ export default function App() {
         const c = (pg.canvasItems || []).find((x) => x.id === sel.id)
         if (!c) return
         if (c.locked) { skippedLocked++; return }
-        deletable.push(sel)
+        deletable.push({ ...sel, pageId: c._srcPageId || sel.pageId, id: c._srcItemId || sel.id })
       }
     })
 
@@ -549,8 +559,8 @@ export default function App() {
 
   const handleToggleLock = () => {
     if (!selectedObj) return
-    if (selected.kind === 'block') onUpdateBlockBox(selected.pageId, selected.id, { locked: !selectedObj.locked })
-    else updateCanvasItem(selected.pageId, selected.id, (c) => ({ ...c, locked: !c.locked }))
+    if (selected.kind === 'block') onUpdateBlockBox(selectedObj.pageId, selectedObj.targetId || selected.id, { locked: !selectedObj.locked })
+    else updateCanvasItem(selectedObj.pageId, selectedObj.targetId || selected.id, (c) => ({ ...c, locked: !c.locked }))
   }
 
   // Phím tắt Canva (toàn cục, an toàn tuyệt đối khi đang gõ văn bản hoặc mở hộp thoại)
